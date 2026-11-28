@@ -9,6 +9,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
 </head>
 
 <body>
@@ -19,6 +22,23 @@
 
     </p>
 
+    <h3>Average Dollar Sale by Store</h3>
+    <div id="dashboard">
+        <div id="dashboard-chart">
+            <div id="store-ads"></div>
+
+            <script>
+                vegaEmbed("#store-ads", "store_ads.json");
+            </script>
+            <!--
+            <div id="store-ads"></div>
+
+            <script>
+                vegaEmbed("#store-ads", "store_ads.json");
+            </script>
+            -->
+        </div>
+    </div>
     <p>Authors:</p>
     <ul>
         <li>Adrian Grullon</li>

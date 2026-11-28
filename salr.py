@@ -31,10 +31,14 @@ def _(pd):
 @app.cell(hide_code=True)
 def _(alt, datum, df):
 
-    alt.Chart(df).mark_bar().encode(
+    store_ads = alt.Chart(df).mark_bar().encode(
         x="Store:N", y=alt.Y("ADS:Q", title ="Average Dollar Sale (ADS)"), color="Store:N"
     ).transform_filter(datum["Leader"] == "Store Total"
     ).properties(title="Average Dollar Sale by Store")
+
+    store_ads.save("store_ads.json")
+
+    store_ads
 
     return
 
@@ -42,7 +46,13 @@ def _(alt, datum, df):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
+ 
     """)
+
+
+@app.cell
+def _():
+    return
 
 
 if __name__ == "__main__":
