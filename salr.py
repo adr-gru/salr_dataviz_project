@@ -348,10 +348,10 @@ def _(MUTED, ROLE_COLORS, ROLE_ORDER, STORE_LIST, alt, dash_style, leaders_df):
 
     # Quadrant notes, placed in the corners of the plotting area
     _quad = alt.Chart(alt.Data(values=[
-        {"x": _xmin, "y": _ymax, "t": "Big baskets, low conversion: coach engagement", "a": "left"},
-        {"x": _xmax, "y": _ymax, "t": "Strong on both", "a": "right"},
-        {"x": _xmin, "y": _ymin, "t": "Gaps in both: top coaching priority", "a": "left"},
-        {"x": _xmax, "y": _ymin, "t": "Converting well, small baskets: coach add-ons", "a": "right"},
+        {"x": _xmin, "y": _ymax, "t": "Higher ADS, lower conversion: investigate context", "a": "left"},
+        {"x": _xmax, "y": _ymax, "t": "Above both displayed medians", "a": "right"},
+        {"x": _xmin, "y": _ymin, "t": "Below both displayed medians: investigate context", "a": "left"},
+        {"x": _xmax, "y": _ymin, "t": "Higher conversion, lower ADS: investigate context", "a": "right"},
     ])).encode(x=alt.X("x:Q", scale=_xscale), y=alt.Y("y:Q", scale=_yscale), text="t:N")
     _quad_left = _quad.transform_filter("datum.a == 'left'").mark_text(
         fontSize=11, color="#555555", fontStyle="italic", align="left")
