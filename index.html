@@ -7,7 +7,7 @@
     <title>DS4200 Dataviz</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
     <script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
@@ -19,8 +19,76 @@
 
     <h2>Goal:</h2>
     <p>
-
+        A District Manager (DM) oversees many stores, and inside each store the sales floor is run in
+        segments: set blocks of time where one leader is responsible for hitting the sales goal. The
+        Segment Accountability report tracks how every leader and every store performed across those
+        segments, but it arrives as one long table that is hard to compare at a glance.
     </p>
+    <p>
+        The goal of this project is to turn that report into a dashboard that lets a DM compare
+        performance at both the store level and the leader level, spot the biggest gaps, and decide
+        where coaching and planning time will have the most impact across the district.
+    </p>
+
+    <h2>About the Data:</h2>
+    <p>
+        <strong>Disclaimer:</strong> All data in this dashboard has been anonymized. Store names have been
+        replaced with letters (Store A through Store M) and individual leaders have been replaced with ID
+        numbers (for example, Leader 082). Company names and any other identifying details have been
+        removed. The data is used only for this course project.
+    </p>
+    <p>
+        Each row in the report is one leader at one store. Segments with no leader recorded are labeled
+        "Unknown" and are left out of the leader-level charts. The KPIs used throughout the dashboard are:
+    </p>
+    <ul>
+        <li><strong>Segment success rate:</strong> the share of segments that met their sales goal.</li>
+        <li><strong>Sales vs. target:</strong> how far actual sales landed above or below the sales target, as a percent.</li>
+        <li><strong>Conversion:</strong> the percent of store visitors who made a purchase.</li>
+        <li><strong>Average Dollar Sale (ADS):</strong> the average dollar amount of each transaction.</li>
+        <li><strong>Units per Transaction (UPT):</strong> the average number of items in each transaction.</li>
+        <li><strong>Visit value:</strong> sales per store visitor (conversion multiplied by ADS).</li>
+    </ul>
+
+    <h2>How the Dashboard Works:</h2>
+    <p>
+        The charts move from the district view down to individual leaders, in the order a DM would
+        naturally work through a review:
+    </p>
+    <ol>
+        <li><strong>Sales vs. Target by Store</strong> ranks every store by how far it finished above or below
+            its sales target, so the DM can see right away which stores need attention first.</li>
+        <li><strong>Store KPI Scorecard</strong> compares each store to the typical store in the district on six
+            KPIs. Blue cells are better than the district median and red cells are worse, which shows
+            <em>why</em> a store is behind (for example, low conversion versus small baskets).</li>
+        <li><strong>Average Dollar Sale by Store</strong> compares the average transaction size across stores.</li>
+        <li><strong>Leader Segment Success</strong> drills into one store at a time. Pick a store from the menu to
+            rank its leaders by segment success rate against the district average, and use the slider to hide
+            leaders who have only run a few segments.</li>
+        <li><strong>Conversion vs. Average Dollar Sale by Leader</strong> plots every leader on the two skills that
+            drive sales. The median lines split the chart into four coaching groups, and the menu highlights the
+            leaders from a single store.</li>
+        <li><strong>KPIs by Role</strong> compares store management, keyholders, and associates on the KPI you
+            pick, which helps with scheduling decisions and with deciding where role-wide training is needed.</li>
+    </ol>
+    <p>
+        Together, these views help a DM answer three questions: which stores are falling short, what is driving
+        the gap, and which leaders to coach first. Hover over any bar, cell, or point to see its full details.
+    </p>
+
+    <h2>Store Performance</h2>
+
+    <h3>Sales vs. Target by Store</h3>
+    <div id="store-sales"></div>
+    <script>
+        vegaEmbed("#store-sales", "store_sales_vs_target.json");
+    </script>
+
+    <h3>Store KPI Scorecard</h3>
+    <div id="store-scorecard"></div>
+    <script>
+        vegaEmbed("#store-scorecard", "store_kpi_scorecard.json");
+    </script>
 
     <h3>Average Dollar Sale by Store</h3>
     <div id="dashboard">
@@ -30,19 +98,33 @@
             <script>
                 vegaEmbed("#store-ads", "store_ads.json");
             </script>
-            <!--
-            <div id="store-ads"></div>
-
-            <script>
-                vegaEmbed("#store-ads", "store_ads.json");
-            </script>
-            -->
         </div>
     </div>
+
+    <h2>Leader Performance</h2>
+
+    <h3>Leader Segment Success</h3>
+    <div id="leader-success"></div>
+    <script>
+        vegaEmbed("#leader-success", "leader_success.json");
+    </script>
+
+    <h3>Conversion vs. Average Dollar Sale by Leader</h3>
+    <div id="leader-scatter"></div>
+    <script>
+        vegaEmbed("#leader-scatter", "leader_conversion_vs_ads.json");
+    </script>
+
+    <h3>KPIs by Role</h3>
+    <div id="role-compare"></div>
+    <script>
+        vegaEmbed("#role-compare", "role_kpi_comparison.json");
+    </script>
+
     <p>Authors:</p>
     <ul>
         <li>Adrian Grullon</li>
-        <li>Evan Levigne</li>
+        <li>Evan LiVigni</li>
         <li>Jonathan Chamberlain</li>
     </ul>
 
