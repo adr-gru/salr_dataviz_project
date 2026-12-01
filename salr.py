@@ -35,7 +35,7 @@ def _(pd):
 def _(alt, datum, df):
 
     store_ads = alt.Chart(df).mark_bar().encode(
-        x="Store:N", y=alt.Y("ADS:Q", title ="Average Dollar Sale (ADS)"), color="Store:N"
+        x="Store:N", y=alt.Y("ADS:Q", title="Average Dollar Sale ($)", axis=alt.Axis(format="$,.0f")), color="Store:N"
     ).transform_filter(datum["Leader"] == "Store Total"
     ).properties(title="Average Dollar Sale by Store")
 
@@ -219,7 +219,8 @@ def _(alt, dash_style, pd, stores_df):
         (_cells + _text).properties(
             width=alt.Step(108), height=alt.Step(30),
             title=alt.Title("Store KPI Scorecard",
-                            subtitle="Blue = better than the typical store, red = worse. Stores sorted by sales vs. target."),
+                            subtitle=["Blue = above the store median; red = below. Stores sorted by sales vs. target.",
+                                      "Color = difference from median / sample SD, capped at ±2; not target attainment."]),
         )
     )
     store_scorecard.save("store_kpi_scorecard.json")
@@ -347,10 +348,10 @@ def _(MUTED, ROLE_COLORS, ROLE_ORDER, STORE_LIST, alt, dash_style, leaders_df):
 
     # Quadrant notes, placed in the corners of the plotting area
     _quad = alt.Chart(alt.Data(values=[
-        {"x": _xmin, "y": _ymax, "t": "Big baskets, low conversion: coach engagement", "a": "left"},
-        {"x": _xmax, "y": _ymax, "t": "Strong on both", "a": "right"},
-        {"x": _xmin, "y": _ymin, "t": "Gaps in both: top coaching priority", "a": "left"},
-        {"x": _xmax, "y": _ymin, "t": "Converting well, small baskets: coach add-ons", "a": "right"},
+        {"x": _xmin, "y": _ymax, "t": "Higher ADS, lower conversion: investigate context", "a": "left"},
+        {"x": _xmax, "y": _ymax, "t": "Above both displayed medians", "a": "right"},
+        {"x": _xmin, "y": _ymin, "t": "Below both displayed medians: investigate context", "a": "left"},
+        {"x": _xmax, "y": _ymin, "t": "Higher conversion, lower ADS: investigate context", "a": "right"},
     ])).encode(x=alt.X("x:Q", scale=_xscale), y=alt.Y("y:Q", scale=_yscale), text="t:N")
     _quad_left = _quad.transform_filter("datum.a == 'left'").mark_text(
         fontSize=11, color="#555555", fontStyle="italic", align="left")
@@ -361,7 +362,7 @@ def _(MUTED, ROLE_COLORS, ROLE_ORDER, STORE_LIST, alt, dash_style, leaders_df):
         alt.layer(_vline, _hline, _quad_left, _quad_right, _points).add_params(_store_hl).properties(
             width=600, height=380,
             title=alt.Title("Conversion vs. Average Dollar Sale by Leader",
-                            subtitle="Leaders with 10+ segments. Gray lines are the district medians."),
+                            subtitle=f"{len(_plot_df)} leader/store records with 10+ segments. Lines = medians among displayed leaders."),
         )
     )
     conv_ads.save("leader_conversion_vs_ads.json")
@@ -379,10 +380,15 @@ def _(mo):
 @app.cell
 def _(ROLE_COLORS, ROLE_ORDER, alt, dash_style, leaders_df):
     _kpi_cols = ["% Success", "Conversion", "ADS", "UPT", "Visit Value"]
-    _kpi_names = ["Segment success rate", "Conversion rate (%)", "Average dollar sale ($)",
+    _kpi_names = ["Segment success rate (%)", "Conversion rate (%)", "Average dollar sale ($)",
                   "Units per transaction", "Visit value ($)"]
     _df = leaders_df[leaders_df["# Seg"] >= 10][["Leader", "Store", "Role", "Job Title", "# Seg"] + _kpi_cols]
+    _df = _df.copy()
+    # Success is a fraction in the workbook; conversion already uses percentage points.
+    _df["% Success"] = _df["% Success"] * 100
     _df = _df.rename(columns=dict(zip(_kpi_cols, _kpi_names)))
+    _counts = _df.groupby("Role").size()
+    _sample_note = "; ".join(f"{role}: n={_counts.get(role, 0)}" for role in ROLE_ORDER)
 
     _kpi_pick = alt.param(
         name="kpi_pick", value=_kpi_names[0],
@@ -391,28 +397,40 @@ def _(ROLE_COLORS, ROLE_ORDER, alt, dash_style, leaders_df):
     _base = alt.Chart(_df).transform_fold(_kpi_names, as_=["KPI", "Value"]).transform_filter(
         "datum.KPI == kpi_pick"
     )
-    _dots = _base.mark_circle(size=70, opacity=0.75, stroke="white", strokeWidth=1).encode(
-        x=alt.X("Value:Q", title="Selected KPI (see menu below)", scale=alt.Scale(zero=False)),
+    _value_format = (
+        "indexof(datum.KPI, '(%)') >= 0 ? format(datum.Value, '.1f') + '%' : "
+        "indexof(datum.KPI, '($)') >= 0 ? format(datum.Value, '$,.2f') : "
+        "format(datum.Value, '.2f')"
+    )
+    _axis_format = (
+        "indexof(kpi_pick, '(%)') >= 0 ? format(datum.value, '.0f') + '%' : "
+        "indexof(kpi_pick, '($)') >= 0 ? format(datum.value, '$,.0f') : "
+        "format(datum.value, '.1f')"
+    )
+    _dots = _base.transform_calculate(DisplayValue=_value_format).mark_circle(size=70, opacity=0.75, stroke="white", strokeWidth=1).encode(
+        x=alt.X("Value:Q", title="Selected KPI (units in menu)", axis=alt.Axis(labelExpr=_axis_format), scale=alt.Scale(zero=False)),
         y=alt.Y("Role:N", sort=ROLE_ORDER, title=None),
         yOffset=alt.YOffset("jitter:Q", scale=alt.Scale(domain=[-0.5, 1.5])),
         color=alt.Color("Role:N", scale=alt.Scale(domain=ROLE_ORDER, range=ROLE_COLORS), legend=None),
         tooltip=[
             alt.Tooltip("Leader:N"), alt.Tooltip("Store:N"), alt.Tooltip("Job Title:N", title="Job title"),
             alt.Tooltip("# Seg:Q", title="Segments led"),
-            alt.Tooltip("KPI:N"), alt.Tooltip("Value:Q", format=",.2f"),
+            alt.Tooltip("KPI:N"), alt.Tooltip("DisplayValue:N", title="Value"),
         ],
     ).transform_calculate(jitter="random()")
-    _median = _base.mark_tick(color="#191919", thickness=3, size=34).encode(
-        x="median(Value):Q",
+    _median = _base.transform_aggregate(Value="median(Value)", groupby=["Role", "KPI"]).transform_calculate(DisplayValue=_value_format).mark_tick(color="#191919", thickness=3, size=34).encode(
+        x="Value:Q",
         y=alt.Y("Role:N", sort=ROLE_ORDER),
-        tooltip=[alt.Tooltip("Role:N"), alt.Tooltip("median(Value):Q", title="Median", format=",.2f")],
+        tooltip=[alt.Tooltip("Role:N"), alt.Tooltip("DisplayValue:N", title="Median")],
     )
 
     role_compare = dash_style(
         alt.layer(_dots, _median).add_params(_kpi_pick).properties(
             width=560, height=alt.Step(80),
             title=alt.Title("KPIs by Role",
-                            subtitle="Each dot is a leader with 10+ segments. Black tick = role median."),
+                            subtitle=["Each dot is one leader/store record with 10+ segments. Black tick = role median.",
+                                      _sample_note,
+                                      f"Showing {len(_df)} of {len(leaders_df)} named leader/store records."]),
         )
     )
     role_compare.save("role_kpi_comparison.json")
