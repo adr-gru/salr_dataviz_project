@@ -38,12 +38,14 @@
         removed. The data is used only for this course project.
     </p>
     <p>
-        The report includes store-total rows and records for individual leaders at each store. Segments with no leader recorded are labeled
+        The report includes store-total rows and records for individual leaders at each store. Segments with no leader
+        recorded are labeled
         "Unknown" and are left out of the leader-level charts. The KPIs used throughout the dashboard are:
     </p>
     <ul>
         <li><strong>Segment success rate:</strong> the share of segments that met their sales goal.</li>
-        <li><strong>Sales vs. target:</strong> how far actual sales landed above or below the sales target, as a percent.</li>
+        <li><strong>Sales vs. target:</strong> how far actual sales landed above or below the sales target, as a
+            percent.</li>
         <li><strong>Conversion:</strong> the percent of store visitors who made a purchase.</li>
         <li><strong>Average Dollar Sale (ADS):</strong> the average dollar amount of each transaction.</li>
         <li><strong>Units per Transaction (UPT):</strong> the average number of items in each transaction.</li>
@@ -65,83 +67,109 @@
         <li><strong>Leader Segment Success</strong> drills into one store at a time. Pick a store from the menu to
             rank its leaders by segment success rate against the district average, and use the slider to hide
             leaders who have only run a few segments.</li>
-        <li><strong>Conversion vs. Average Dollar Sale by Leader</strong> plots conversion and average sale for each leader/store record with at least 10 segments. The median lines summarize the displayed leaders with at least 10 segments, and the menu highlights the
+        <li><strong>Conversion vs. Average Dollar Sale by Leader</strong> plots conversion and average sale for each
+            leader/store record with at least 10 segments. The median lines summarize the displayed leaders with at
+            least 10 segments, and the menu highlights the
             leaders from a single store.</li>
         <li><strong>KPIs by Role</strong> compares store management, keyholders, and associates on the KPI you
             pick, which gives the DM differences to discuss alongside staffing and store context.</li>
     </ol>
     <p>
-        These views show which stores missed target and which KPI differences merit a closer look with the store managers. Hover over any bar, cell, or point to see its full details.
+        These views show which stores missed target and which KPI differences merit a closer look with the store
+        managers. Hover over any bar, cell, or point to see its full details.
     </p>
+    <div class="dashboard">
+        <h2>Store Performance</h2>
 
-    <h2>Store Performance</h2>
-
-    <h3>Sales vs. Target by Store</h3>
-    <div id="store-sales"></div>
-    <script>
-        vegaEmbed("#store-sales", "store_sales_vs_target.json");
-    </script>
-
-    <h3>Store KPI Scorecard</h3>
-    <div id="store-scorecard"></div>
-    <script>
-        vegaEmbed("#store-scorecard", "store_kpi_scorecard.json");
-    </script>
-
-    <h3>Average Dollar Sale by Store</h3>
-    <div id="dashboard">
-        <div id="dashboard-chart">
-            <div id="store-ads"></div>
-
+        <div class="dashboard-item">
+            <div id="store-sales"></div>
             <script>
-                vegaEmbed("#store-ads", "store_ads.json");
+                vegaEmbed("#store-sales", "store_sales_vs_target.json", { renderer: "svg", actions: false });
+            </script>
+        </div>
+
+        <div class="dashboard-item">
+            <div id="store-scorecard"></div>
+            <script>
+                vegaEmbed("#store-scorecard", "store_kpi_scorecard.json", { renderer: "svg", actions: false });
+            </script>
+        </div>
+
+        <div class="dashboard-item">
+            <div id="store-ads"></div>
+            <script>
+                vegaEmbed("#store-ads", "store_ads.json", { renderer: "svg", actions: false });
+            </script>
+        </div>
+
+
+        <h2>Leader Performance</h2>
+
+        <div class="dashboard-item">
+            <div id="leader-success"></div>
+            <script>
+                vegaEmbed("#leader-success", "leader_success.json", { renderer: "svg", actions: false });
+            </script>
+        </div>
+
+        <div class="dashboard-item">
+            <div id="leader-scatter"></div>
+            <script>
+                vegaEmbed("#leader-scatter", "leader_conversion_vs_ads.json", { renderer: "svg", actions: false });
+            </script>
+        </div>
+
+        <div class="dashboard-item">
+            <div id="role-compare"></div>
+            <script>
+                vegaEmbed("#role-compare", "role_kpi_comparison.json", { renderer: "svg", actions: false });
             </script>
         </div>
     </div>
 
-    <h2>Leader Performance</h2>
-
-    <h3>Leader Segment Success</h3>
-    <div id="leader-success"></div>
-    <script>
-        vegaEmbed("#leader-success", "leader_success.json");
-    </script>
-
-    <h3>Conversion vs. Average Dollar Sale by Leader</h3>
-    <div id="leader-scatter"></div>
-    <script>
-        vegaEmbed("#leader-scatter", "leader_conversion_vs_ads.json");
-    </script>
-
-    <h3>KPIs by Role</h3>
-    <div id="role-compare"></div>
-    <script>
-        vegaEmbed("#role-compare", "role_kpi_comparison.json");
-    </script>
-
     <h2>What the report shows</h2>
-    <p>Source: <a href="Segment_Accountability_Anonymized.xlsx">supplied anonymized workbook</a>. Figures below use its reported KPIs, rounded for display.</p>
+    <p>Source: <a href="Segment_Accountability_Anonymized.xlsx">supplied anonymized workbook</a>. Figures below use its
+        reported KPIs, rounded for display.</p>
     <p>
-        Most stores missed their sales targets. Only Store E (+20.2%) and Store G (+6.8%) finished above target. Store F was furthest below at -56.7%, followed by Store A at -47.8%. A district manager can start by reviewing those two stores' targets and operating conditions with their managers before deciding what support is appropriate.
+        Most stores missed their sales targets. Only Store E (+20.2%) and Store G (+6.8%) finished above target. Store F
+        was furthest below at -56.7%, followed by Store A at -47.8%. A district manager can start by reviewing those two
+        stores' targets and operating conditions with their managers before deciding what support is appropriate.
     </p>
     <p>
-        Strong sales KPIs can coexist with a missed target. Store D had the highest conversion (38.6%) and average dollar sale ($122.51) among the 13 stores, yet finished 13.7% below target. Store E exceeded target with a conversion rate of 13.1% and an average dollar sale of $71.43. A district manager should ask how the stores' targets were set and whether their operating conditions are comparable. This contrast does not show that either store's leadership caused the outcome.
+        Strong sales KPIs can coexist with a missed target. Store D had the highest conversion (38.6%) and average
+        dollar sale ($122.51) among the 13 stores, yet finished 13.7% below target. Store E exceeded target with a
+        conversion rate of 13.1% and an average dollar sale of $71.43. A district manager should ask how the stores'
+        targets were set and whether their operating conditions are comparable. This contrast does not show that either
+        store's leadership caused the outcome.
     </p>
     <p>
-        Leader rankings need their segment counts. Among Store E records with at least 10 segments, Leader 030 had the highest reported success rate, 82.5% across 40 segments (33 successful). Leader 100 led 414 segments and recorded 62.1% success (257 successful). The ranking alone is insufficient to judge which leader needs coaching. Review comparable shifts and responsibilities with the store manager.
+        Leader rankings need their segment counts. Among Store E records with at least 10 segments, Leader 030 had the
+        highest reported success rate, 82.5% across 40 segments (33 successful). Leader 100 led 414 segments and
+        recorded 62.1% success (257 successful). The ranking alone is insufficient to judge which leader needs coaching.
+        Review comparable shifts and responsibilities with the store manager.
     </p>
     <h2>How to interpret these comparisons</h2>
     <p>
-        These are descriptive comparisons of the supplied report. They do not establish what caused a KPI difference or prove that a leader needs coaching. The workbook does not include shift timing, employee tenure, or comparable target difficulty, and the charts do not adjust for traffic differences or store conditions. Use differences to frame questions for the partner before making staffing or training decisions.
+        These are descriptive comparisons of the supplied report. They do not establish what caused a KPI difference or
+        prove that a leader needs coaching. The workbook does not include shift timing, employee tenure, or comparable
+        target difficulty, and the charts do not adjust for traffic differences or store conditions. Use differences to
+        frame questions for the partner before making staffing or training decisions.
     </p>
     <p>
-        The scatter and role charts show 87 of 129 named leader/store records after requiring at least 10 segments. Each point is one leader at one store, so a leader appearing in multiple stores can contribute more than one point. The cutoff excludes records with fewer than 10 segments, but the remaining records still have different sample sizes. Role medians give each displayed record equal weight.
+        The scatter and role charts show 87 of 129 named leader/store records after requiring at least 10 segments. Each
+        point is one leader at one store, so a leader appearing in multiple stores can contribute more than one point.
+        The cutoff excludes records with fewer than 10 segments, but the remaining records still have different sample
+        sizes. Role medians give each displayed record equal weight.
     </p>
     <p>
-        The leader success chart uses the district segment success rate as its reference: 35.4% of all store-total segments met goal, including segments with no named leader. The scatter's reference lines are medians among its displayed records.
+        The leader success chart uses the district segment success rate as its reference: 35.4% of all store-total
+        segments met goal, including segments with no named leader. The scatter's reference lines are medians among its
+        displayed records.
     </p>
     <p>
-        Scorecard colors show distance from the store median, scaled by the sample standard deviation and capped at two standard deviations. They do not measure statistical significance. Findings describe this supplied report; the workbook provides no dates for assessing trends.
+        Scorecard colors show distance from the store median, scaled by the sample standard deviation and capped at two
+        standard deviations. They do not measure statistical significance. Findings describe this supplied report; the
+        workbook provides no dates for assessing trends.
     </p>
     <h2>AI assistance</h2>
     <p>

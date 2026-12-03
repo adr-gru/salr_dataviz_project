@@ -19,3 +19,38 @@ ul {
   margin: 0 0 1.2em;
   padding-left: 1.4em;
 }
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dashboard h2 {
+  grid-column: 1 / -1;
+}
+
+.dashboard-item {
+  height: 440px;
+  min-width: 0;
+  padding: 8px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.dashboard-item > div {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dashboard-item svg.marks {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.dashboard-item .vega-bindings {
+  font-size: 12px;
+  font-weight: 400;
+}
